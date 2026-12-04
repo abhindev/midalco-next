@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
-import { WA_NUMBER, IMAGES } from '../../lib/config';
+import { WA_NUMBER, IMAGES, SYSTEM_IMAGES } from '../../lib/config';
 
 // Runs the page behaviour once on the client. All listeners, GSAP tweens and
 // ScrollTriggers created here are torn down on unmount (and StrictMode remount).
@@ -71,7 +71,7 @@ const list=()=>cat=='all'?P:P.filter(p=>p.c.includes(cat));
 function tabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab${t[0]==cat?' on':''}" role="tab" data-c="${t[0]}">${t[1]}</button>`).join('');
  $$('.tab').forEach(b=>b.onclick=()=>{cat=b.dataset.c;tabs();const l=list();pills();if(!l.includes(cur))pick(l[0])})}
 function pills(){$('#pl').innerHTML=list().map(p=>`<button class="${p==cur?'on':''}" data-i="${p.id}">${p.id}</button>`).join('');$$('#pl button').forEach(b=>b.onclick=()=>pick(P.find(p=>p.id==b.dataset.i)))}
-function draw(){$('#vis').innerHTML=svg(cur.v);$('#pi').innerHTML=`<span class="mono">${cur.cat}</span><h3>${cur.id} — ${cur.t}</h3><p>${cur.d}</p><a class="btn" href="#contact" data-enq="${cur.id}">Enquire about ${cur.id} ↗</a>`;
+function draw(){const img=SYSTEM_IMAGES[cur.id];$('#vis').innerHTML=img?`<img src="${img}" alt="${cur.id} — ${cur.t}" />`:svg(cur.v);$('#pi').innerHTML=`<span class="mono">${cur.cat}</span><h3>${cur.id} — ${cur.t}</h3><p>${cur.d}</p><a class="btn" href="#contact" data-enq="${cur.id}">Enquire about ${cur.id} ↗</a>`;
  $$('#pi [data-enq]').forEach(a=>a.onclick=()=>{$('[name=prod]').value='Profile systems';$('[name=d]').value='Enquiry about '+a.dataset.enq+'.'})}
 function pick(p){if(p==cur&&!busy){pills();return}cur=p;pills();const els=['#vis','#pi'];
  if(RM){draw();return}busy=true;gsap.to(els,{opacity:0,x:-30,duration:.3,ease:'power2.in',onComplete:()=>{draw();gsap.fromTo(els,{opacity:0,x:30},{opacity:1,x:0,duration:.6,ease:'power3.out',onComplete:()=>busy=false})}})}
